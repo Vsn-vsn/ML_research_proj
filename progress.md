@@ -74,7 +74,6 @@
         - Select the best-performing set.   
 
 
-
 # TRANSFORMERS
 - Transformer is a revolutionary deep-learning model architechture with a key innovation of `self-attention mechanism`.
 - Imagine reading a sentence that says: 
@@ -95,3 +94,57 @@
     - Add and Normalise &rarr; Each sub-layer is wrapped with a residual connection and layer normalisation.
     &rarr; In Residual connection input of the layer is added to its output preventing vanishing gradients and stabilising the training.
     &rarr; Layer Normalisation is applied to keep activations(of neurons) stable and improve convergence.kv
+
+
+# TABNET 
+- A deep learning model made by google, designed specifically to handle tabular data.
+- Most deep learning models work great on images, text, and speech, but not tabular data. TabNet was created in order to create a neural network that works greatly on data in tabular form and gives the efficency of traditional models like RandomForest and Decision trees.
+- TabNet uses attention to decide which feature (column) is important at each stage of prediction.
+- Notations used: 
+    - Let x ∈ R^{B×F} be the batch of raw features (B = batch size, F = number of features).
+    - Nsteps = T is the number of decision steps.
+    - M_t ∈ R^{B×F} = feature mask at step t (per sample, values in [0,1], sparse). (A feature mask is essentially a soft selection (attention) mechanism that assigns weights to input features at each decision ste)
+    - p_t ∈ R^{B×F} = prior / feature availability at step t (starts as ones).
+    - FeatureTransformer(·) = the small network that turns these masked features into a decision vector.
+    - sparsemax(·) = sparse normalization (like softmax but produces exact zeros)
+        - Softmax outputs values that are all strictly positive and sum to 1. So, it always gives a weight to every input, even if some inputs are unimportant.
+        - Sparsemax, on the other hand, can assign exact zeros to unimportant inputs, leading to sparser, more interpretable attention distributions.   
+
+
+- Feature Transformer: Learns complex feature representations through multiple layers of nonlinear transformations.
+- Attentive Transformer: Uses a sparse attention mechanism to select the most relevant features for the next decision step.
+- Decision Steps: The model processes data through multiple sequential steps, where each step focuses on different subsets of features.
+- Shared & Step-specific Layers: Some layers share weights (for generalization), while others are step-specific (for flexibility).
+- Interpretability: The attention masks show which features influence each prediction, providing clear model explanations.
+
+- Accssible through `from pytorch_tabnet.tab_model import TabNetClassifier`.
+- Parameter Exlpanation:
+    - `n_d` is the decision step dimension. Output dimension of fetaure transformer. It can be thought as the no.of neurons used to reprsent processed features.   
+    - `n_a` is the attention step dimension. Used in the attentive transformer and used to compute the feature mask for the next step. As recommeded in the paper it was introduced TabNet, n_a=n_d is a good choice.
+    - `n_steps` is the number of decision steps in TabNet. Each step chooses which features to focus on, extracts useful information, passes itto the next step. More steps&rarr;deep reasoning but high computational cost.
+    - `gamma` controls the relaxation of feature reuse constraint. Larger $\gamma$ &rarr;allows model to reuse features between steps, but lower $\gamma$ &rarr;each step forced to look at different features (columns).
+    - `n_indeepndent` tells how many independent layers must be there in each feature transformer block.
+    - `n_shared` Number of shared layers across decision steps. Shared layers help in learning common transformations across all step.
+    - `optimizer_fn` tells us which optimizer we can use. TabNet uses Adam optimizer.
+        - Adam extends Stochastic Gradient Descent(SGD) by using adaptive learning rates for each parameter. It uses mean(1st moment) and variance(2nd moment).
+    - `optimizer_params` is the argument(s) for the optimizer, such as learning rate(lr).
+    - `scheduler_params` is the paramter(s) for the learning rate scheduler; as we use Adam we need to reduce the lr(adaptive reduction) hence we specify the reduction step size and the reduction rate.
+    - `scheduler_fn` Learning rate scheduler function, it gradually decreases learning rate to improve convergence.
+    - `mask_type` tells the type of masking used in attention. generally sparsemax or entmax is used.
+ 
+# EXPLAINABLE AI
+- Explainable AI (XAI) is a field of artificial intelligence that focuses on creating systems and models that can explain their decisions in a way that humans can understand.
+- Traditional AI models just gives it output with no explanation of its reasoning( can be understood as black box), but XAI explains all the factors that led to the decision taken.
+- Due to the explanation given by XAI models debugging becomes relatively easier, we can ensure fairness by identifying the biases in the model, and meet regulations such as General Data Protection Regulation.
+
+#### Types of Explainability
+1) Global:
+    - Understanding how the entire model works overall.
+    -  XAI models provide a high-level understanding of how our AI model is making predictions. 
+    - They normally summarize the relationship between inputs and predictions.
+    - eg: “Which features are generally most important in predicting diabetes?”
+2) Local:
+    - Understanding why a specific prediction was made.
+    - Models provide specific, instance-level explanations for individual predictions. 
+    - They show the exact contribution of each feature for a given prediction. 
+    - eg: “Why did the model classify this specific patient's glycemic control as bad?”
