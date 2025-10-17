@@ -148,3 +148,7 @@
     - Models provide specific, instance-level explanations for individual predictions. 
     - They show the exact contribution of each feature for a given prediction. 
     - eg: “Why did the model classify this specific patient's glycemic control as bad?”
+
+#### Techiniques in Exlpainable AI
+1) Modesl-specific methods(intrinsic):
+    - They are inherently interpretable models whose strucutre is easy to
